@@ -1,21 +1,40 @@
-# rag_pipeline.py
-import pypdf
-import docx
-import os
+from vectordb import add_to_db, query_db
+from embedder import embed
+from llm import ask_llm
+from uuid import uuid4
 
-def extract_text(file_path):
-    ext = os.path.splitext(file_path)[1].lower()
+def chunk_text(text, max_chars=1000):
+    chunks = []
+    temp = ""
 
-    if ext == ".pdf":
-        reader = pypdf.PdfReader(file_path)
-        return "\n".join([page.extract_text() for page in reader.pages])
+    for line in text.split("\n"):
+        if len(temp) + len(line) < max_chars:
+            temp += line + "\n"
+        else:
+            chunks.append(temp)
+            temp = line + "\n"
 
-    elif ext == ".docx":
-        doc = docx.Document(file_path)
-        return "\n".join([p.text for p in doc.paragraphs])
+    if temp:
+        chunks.append(temp)
 
-    elif ext == ".txt":
-        return open(file_path, "r", encoding="utf-8").read()
+    return chunks
 
-    else:
-        return "Unsupported file format"
+def process_document(text):
+    chunks = chunk_text(text)
+
+    docs = []
+    ids = []
+
+    for chunk in chunks:
+        if len(chunk.strip()) > 20:
+            docs.append(chunk)
+            ids.append(str(uuid4()))
+
+    add_to_db(docs, ids)
+    return len(docs)
+
+def answer_query(query):
+    retrieved = query_db(query)
+    context = "\n\n".join(retrieved)
+    answer = ask_llm(query, context)
+    return answer, retrieved
