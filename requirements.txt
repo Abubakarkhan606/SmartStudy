@@ -1,3 +1,7 @@
 python-docx
 pypdf
 chromadb
+sentence-transformers
+ollama
+streamlit
+requests
