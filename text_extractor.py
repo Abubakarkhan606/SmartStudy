@@ -1,20 +1,23 @@
-import pypdf
+import fitz
 import docx
-import os
 
 def extract_text(file_path):
-    ext = os.path.splitext(file_path)[1].lower()
+    filename = file_path.lower()
 
-    if ext == ".pdf":
-        reader = pypdf.PdfReader(file_path)
-        return "\n".join([page.extract_text() for page in reader.pages])
+    if filename.endswith(".pdf"):
+        doc = fitz.open(file_path)
+        text = ""
+        for page in doc:
+            text += page.get_text()
+        return text
 
-    elif ext == ".docx":
+    elif filename.endswith(".docx"):
         doc = docx.Document(file_path)
         return "\n".join([p.text for p in doc.paragraphs])
 
-    elif ext == ".txt":
-        return open(file_path, "r", encoding="utf-8").read()
+    elif filename.endswith(".txt"):
+        with open(file_path, "r", encoding="utf-8") as f:
+            return f.read()
 
     else:
-        return "Unsupported file format"
+        return ""
