@@ -1,34 +1,38 @@
 import streamlit as st
-from rag_pipeline import extract_text, process_document, answer_query
+from text_extractor import extract_text
+from rag_pipeline import process_document, answer_query
 import os
 
-st.title("📄 Local RAG Question Answering System")
+st.title("📄 Local RAG System with Streamlit + Ollama")
 
-uploaded = st.file_uploader("Upload document", type=["pdf", "docx", "txt"])
+uploaded = st.file_uploader("Upload PDF, DOCX, or TXT", type=["pdf", "docx", "txt"])
 
+# ---------------- UPLOAD FILE ---------------- #
 if uploaded:
     file_path = os.path.join("uploads", uploaded.name)
     with open(file_path, "wb") as f:
         f.write(uploaded.getbuffer())
 
-    st.success("File uploaded!")
+    st.success("File uploaded successfully!")
 
     text = extract_text(file_path)
-    st.write("Extracted text preview:")
-    st.text(text[:1000])
+    st.write("### Extracted Text Preview:")
+    st.text(text[:200])
 
-    if st.button("Add to Vector DB"):
+    if st.button("Add to VectorDB"):
         count = process_document(text)
-        st.success(f"Indexed {count} chunks into VectorDB")
+        st.success(f"Document processed and stored as {count} chunks!")
 
-st.header("Ask a Question")
-query = st.text_input("Enter your question")
+# ---------------- QUERY ---------------- #
+st.header("Ask a Question:")
+query = st.text_input("Your question")
 
 if query:
-    answer, docs = answer_query(query)
+    answer, ctx = answer_query(query)
+
     st.subheader("Answer:")
     st.write(answer)
 
     st.subheader("Retrieved Context:")
-    for d in docs:
-        st.info(d)
+    for c in ctx:
+        st.info(c)
