@@ -26,8 +26,6 @@ Answer:
         json={"model": "llama3.2:3b", "prompt": full_prompt, "stream": False},
     )
 
-    print(response.json())
-
     try:
         return response.json()["response"]
     except:
