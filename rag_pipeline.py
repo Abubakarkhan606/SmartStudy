@@ -1,4 +1,4 @@
-from vectordb import add_to_db, query_db
+from vectordb import insert_embedding, query_db
 from embedder import embed
 from llm import ask_llm
 from uuid import uuid4
@@ -19,22 +19,35 @@ def chunk_text(text, max_chars=1000):
 
     return chunks
 
+
 def process_document(text):
     chunks = chunk_text(text)
 
-    docs = []
-    ids = []
-
+    count = 0
     for chunk in chunks:
-        if len(chunk.strip()) > 20:
-            docs.append(chunk)
-            ids.append(str(uuid4()))
+        clean_chunk = chunk.strip()
+        if len(clean_chunk) < 20:
+            continue
 
-    add_to_db(docs, ids)
-    return len(docs)
+        doc_id = str(uuid4())
+        emb = embed(clean_chunk)
+
+        # NEW: uses insert_embedding instead of add_to_db
+        insert_embedding(doc_id, clean_chunk, emb)
+        count += 1
+
+    return count
+
 
 def answer_query(query):
-    retrieved = query_db(query)
-    context = "\n\n".join(retrieved)
+    # NEW: embed query first
+    query_embedding = embed(query)
+
+    # NEW: query DB using (query_text, query_embedding)
+    retrieved_docs = query_db(query, query_embedding)
+
+    context = "\n\n".join(retrieved_docs)
+
     answer = ask_llm(query, context)
-    return answer, retrieved
+
+    return answer, retrieved_docs

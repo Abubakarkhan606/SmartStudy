@@ -1,22 +1,34 @@
+# llm.py
 import requests
 
-import requests
-
-def ask_llm(prompt, context):
+def ask_llm(query, context):
     full_prompt = f"""
-Use the following context to answer the question.
-If the answer is not present, say "I don't know."
+You are a helpful educator assistant in a RAG system.
 
-CONTEXT:
+Use the context below to answer the user's question.
+If the context does not contain enough information, say:
+"I don't have enough information from the document to answer this."
+
+Always return a well detailed and fully explained answer. 
+Never return JSON or any structured format.
+
+Context:
 {context}
 
-QUESTION:
-{prompt}
+Question:
+{query}
+
+Answer:
 """
 
     response = requests.post(
         "http://localhost:11434/api/generate",
-        json={"model": "llama3.2:3b", "prompt": full_prompt, "stream": False}
+        json={"model": "llama3.2:3b", "prompt": full_prompt, "stream": False},
     )
 
-    return response.json()["response"]
+    print(response.json())
+
+    try:
+        return response.json()["response"]
+    except:
+        return "Error: LLM returned an invalid response."

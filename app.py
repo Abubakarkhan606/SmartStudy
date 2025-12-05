@@ -3,6 +3,9 @@ from text_extractor import extract_text
 from rag_pipeline import process_document, answer_query
 import os
 
+# Ensure upload directory exists
+os.makedirs("uploads", exist_ok=True)
+
 st.title("📄 Local RAG System with Streamlit + Ollama")
 
 uploaded = st.file_uploader("Upload PDF, DOCX, or TXT", type=["pdf", "docx", "txt"])

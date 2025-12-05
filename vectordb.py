@@ -1,15 +1,33 @@
-import chromadb
+# vectordb.py
+from chromadb import PersistentClient
 
-client = chromadb.Client()
+DB_DIR = "./db"  # Local folder where vector DB will be saved
 
-collection = client.get_or_create_collection(
-    name="documents",
-    metadata={"hnsw:space": "cosine"}
-)
+# Initialize persistent vector store
+chroma = PersistentClient(path=DB_DIR)
 
-def add_to_db(docs, ids):
-    collection.add(documents=docs, ids=ids)
+# Load or create collection
+def get_vector_db():
+    collection = chroma.get_or_create_collection(
+        name="smartstudy",
+        metadata={"hnsw:space": "cosine"}
+    )
+    return collection
 
-def query_db(query, n=3):
-    res = collection.query(query_texts=[query], n_results=n)
-    return res["documents"][0]
+
+def insert_embedding(doc_id, text, embedding):
+    collection = get_vector_db()
+    collection.upsert(
+        documents=[text],
+        embeddings=[embedding],
+        ids=[doc_id],
+    )
+
+
+def query_db(query_text, query_embedding, n=5):
+    collection = get_vector_db()
+    results = collection.query(
+        query_embeddings=[query_embedding],
+        n_results=n
+    )
+    return results["documents"][0]
